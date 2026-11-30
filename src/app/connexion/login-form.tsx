@@ -2,7 +2,6 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Logo } from "@/components/shell/app-shell";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorState } from "@/components/ui/states";
@@ -37,18 +36,19 @@ export function LoginForm() {
   };
 
   return (
-    <div className="w-full max-w-sm">
-      <div className="mb-8 flex flex-col items-center gap-3">
-        <Logo />
-        <h1 className="text-lg font-semibold tracking-tight">Connexion à ResellOS</h1>
+    <div className="enter w-full max-w-[400px]">
+      <div className="mb-8">
+        <h2 className="font-display text-4xl">Bon retour.</h2>
+        <p className="mt-2 text-[15px] text-muted">Connectez-vous à votre espace.</p>
       </div>
-      <form onSubmit={submit} className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm">
+      <form onSubmit={submit} className="flex flex-col gap-5 rounded-3xl border border-border bg-surface p-6 shadow-lg">
         {misconfigured ? (
           <ErrorState error={new Error("Configuration manquante : NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY.")} />
         ) : null}
         <Field label="Adresse e-mail" htmlFor="email">
           <Input
             id="email"
+            className="h-12"
             type="email"
             autoComplete="username"
             required
@@ -59,6 +59,7 @@ export function LoginForm() {
         <Field label="Mot de passe" htmlFor="password">
           <Input
             id="password"
+            className="h-12"
             type="password"
             autoComplete="current-password"
             required
@@ -67,11 +68,11 @@ export function LoginForm() {
           />
         </Field>
         {error ? <ErrorState error={error} /> : null}
-        <Button type="submit" variant="primary" size="lg" disabled={busy || misconfigured}>
+        <Button type="submit" variant="primary" size="lg" className="mt-1" disabled={busy || misconfigured}>
           {busy ? "Connexion…" : "Se connecter"}
         </Button>
       </form>
-      <p className="mt-4 text-center text-xs text-faint">
+      <p className="mt-5 text-center text-xs text-faint">
         Accès réservé aux deux associés. Les comptes sont créés par l&apos;administrateur.
       </p>
     </div>

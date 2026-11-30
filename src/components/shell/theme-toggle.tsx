@@ -4,18 +4,18 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/lib/use-mounted";
 
-const ORDER = ["system", "light", "dark"] as const;
+const ORDER = ["light", "dark", "system"] as const;
 const LABEL = { system: "Thème : système", light: "Thème : clair", dark: "Thème : sombre" };
 
 export function ThemeToggle() {
-  const { theme = "system", setTheme } = useTheme();
+  const { theme = "light", setTheme } = useTheme();
   const mounted = useMounted();
-  const current = (mounted ? theme : "system") as (typeof ORDER)[number];
+  const current = (mounted ? theme : "light") as (typeof ORDER)[number];
   const Icon = current === "dark" ? Moon : current === "light" ? Sun : Monitor;
   return (
     <button
       onClick={() => setTheme(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length])}
-      className="rounded-md p-1.5 text-faint hover:bg-surface-hover hover:text-text"
+      className="press rounded-lg p-2 text-faint hover:bg-surface-hover hover:text-text"
       aria-label={LABEL[current]}
       title={LABEL[current]}
     >

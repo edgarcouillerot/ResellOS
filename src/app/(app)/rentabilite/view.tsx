@@ -167,7 +167,7 @@ function SimulatorBody({
   return (
     <>
       <PageHeader
-        title="Rentabilité"
+        eyebrow="Pilotage" title="Rentabilité"
         description={
           productTitle ? `Simulation pour « ${productTitle} ». Rien n'est enregistré ici.` : "Simulateur libre. Rien n'est enregistré ici."
         }

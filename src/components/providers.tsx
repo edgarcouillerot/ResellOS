@@ -28,11 +28,11 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={client}>
         <RealtimeSync />
         {children}
-        <Toaster position="top-center" richColors={false} closeButton toastOptions={{ className: "!rounded-xl" }} />
+        <Toaster position="top-center" richColors={false} closeButton toastOptions={{ className: "!rounded-2xl !border-border !bg-surface !text-text !shadow-lg" }} />
       </QueryClientProvider>
     </ThemeProvider>
   );

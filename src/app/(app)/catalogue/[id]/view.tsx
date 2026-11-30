@@ -75,7 +75,7 @@ export function ProductDetail() {
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{p.title}</h1>
+            <h1 className="font-display text-[2.1rem] leading-[1.05] md:text-5xl">{p.title}</h1>
             <StatusBadge status={p.status} />
           </div>
           <p className="mt-1 text-sm text-muted">{[p.category, p.brand].filter(Boolean).join(" · ") || "Sans catégorie"}</p>

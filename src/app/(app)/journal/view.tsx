@@ -11,7 +11,7 @@ export function JournalView() {
   const members = useMembers();
   return (
     <>
-      <PageHeader title="Journal" description="Historique des 200 dernières actions, enregistré par la base de données. Non modifiable." />
+      <PageHeader eyebrow="Équipe" title="Journal" description="Historique des 200 dernières actions, enregistré par la base de données. Non modifiable." />
       {audit.error ? <ErrorState error={audit.error} /> : null}
       <Card>
         {!audit.data ? (

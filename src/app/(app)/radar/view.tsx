@@ -58,7 +58,7 @@ export function RadarView() {
   return (
     <>
       <PageHeader
-        title="Product Radar"
+        eyebrow="Produits" title="Product Radar"
         description="Les produits recherchés et analysés par l'agent, avec leurs sources."
         actions={
           <div className="flex flex-wrap gap-2">

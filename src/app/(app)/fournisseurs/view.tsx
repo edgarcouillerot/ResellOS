@@ -68,7 +68,7 @@ export function SuppliersView() {
   return (
     <>
       <PageHeader
-        title="Fournisseurs"
+        eyebrow="Produits" title="Fournisseurs"
         description="Fiches fournisseurs vérifiées à la main. La recherche automatique arrive en phase 4."
         actions={
           <Button variant="primary" onClick={() => setEditing("new")}>
