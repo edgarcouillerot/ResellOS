@@ -34,6 +34,8 @@ export interface ComposeInput {
   /** Caractéristiques confirmées uniquement. */
   features: string[];
   seed: number;
+  /** Décor généré par IA (vide, sans objet). Absent : décor permanent dessiné. */
+  background?: ImageBitmap | null;
 }
 
 function rng(seed: number) {
@@ -236,11 +238,24 @@ function wrap(ctx: Ctx, text: string, maxW: number): string[] {
   return lines.slice(0, 3);
 }
 
-function drawLabel(ctx: Ctx, w: number, h: number) {
+/** Pose un décor externe en mode « cover », légèrement assombri sur les bords comme le décor permanent. */
+function drawBackground(ctx: Ctx, w: number, h: number, bg: ImageBitmap) {
+  const s = Math.max(w / bg.width, h / bg.height);
+  const dw = bg.width * s;
+  const dh = bg.height * s;
+  ctx.drawImage(bg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.8);
+  vig.addColorStop(0, "rgba(60,45,30,0)");
+  vig.addColorStop(1, "rgba(60,45,30,0.10)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function drawLabel(ctx: Ctx, w: number, h: number, generated = false) {
   const size = Math.round(Math.max(w, h) * 0.012);
   ctx.save();
   ctx.font = `500 ${size}px -apple-system, "Segoe UI", Roboto, sans-serif`;
-  const text = "Illustration de référence · décor recomposé";
+  const text = generated ? "Illustration de référence · décor généré par IA" : "Illustration de référence · décor recomposé";
   const tw = ctx.measureText(text).width;
   const pad = size * 0.7;
   const x = w * 0.03;
@@ -269,7 +284,9 @@ export async function compose(input: ComposeInput): Promise<Blob> {
   const hy = h * DECOR_V1.horizon;
   const main = first(input.refs, "principale");
 
-  drawDecor(ctx, w, h, rand);
+  const ai = input.background ?? null;
+  if (ai) drawBackground(ctx, w, h, ai);
+  else drawDecor(ctx, w, h, rand);
 
   const need = (role: ReferenceRole) => {
     const img = first(input.refs, role);
@@ -282,8 +299,10 @@ export async function compose(input: ComposeInput): Promise<Blob> {
       placeProduct(ctx, need("principale"), { cx: w * (0.5 + jitter()), baseY: hy + (h - hy) * 0.55, maxW: w * 0.62, maxH: h * 0.6 });
       break;
     case "situation":
-      drawLeafShadow(ctx, w, h, rand);
-      drawLinen(ctx, w, h, rand);
+      if (!ai) {
+        drawLeafShadow(ctx, w, h, rand);
+        drawLinen(ctx, w, h, rand);
+      }
       placeProduct(ctx, need("principale"), { cx: w * (0.46 + jitter()), baseY: hy + (h - hy) * 0.6, maxW: w * 0.58, maxH: h * 0.5 });
       break;
     case "details": {
@@ -363,12 +382,12 @@ export async function compose(input: ComposeInput): Promise<Blob> {
       if (main) placeProduct(ctx, main.canvas, { cx: w * 0.72, baseY: hy + (h - hy) * 0.75, maxW: w * 0.3, maxH: h * 0.3 });
       break;
     case "vertical":
-      drawLeafShadow(ctx, w, h, rand);
+      if (!ai) drawLeafShadow(ctx, w, h, rand);
       placeProduct(ctx, need("principale"), { cx: w * (0.5 + jitter()), baseY: hy + (h - hy) * 0.5, maxW: w * 0.66, maxH: h * 0.42 });
       break;
   }
 
-  drawLabel(ctx, w, h);
+  drawLabel(ctx, w, h, !!ai);
   return new Promise((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error("Export de l'image impossible"))), "image/jpeg", 0.9),
   );

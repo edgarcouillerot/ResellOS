@@ -34,7 +34,7 @@ export function ResearchHistory() {
         Product Radar
       </Link>
       <PageHeader
-        title="Historique des recherches"
+        eyebrow="Product Radar" title="Historique des recherches"
         description="Chaque recherche garde son périmètre, les sources consultées ou bloquées et ses limites."
       />
       {runs.error ? <ErrorState error={runs.error} /> : null}

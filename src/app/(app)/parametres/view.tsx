@@ -34,7 +34,7 @@ function toastError(e: unknown) {
 export function SettingsView() {
   return (
     <>
-      <PageHeader title="Paramètres" />
+      <PageHeader eyebrow="Équipe" title="Paramètres" />
       <div className="flex max-w-3xl flex-col gap-4">
         <AccountCard />
         <AppearanceCard />
@@ -83,10 +83,10 @@ function AppearanceCard() {
       <CardHeader title="Apparence" description="Propre à cet appareil" />
       <CardBody>
         <Field label="Thème" htmlFor="theme">
-          <Select id="theme" value={mounted ? theme : "system"} onChange={(e) => setTheme(e.target.value)} className="sm:w-60">
+          <Select id="theme" value={mounted ? theme : "light"} onChange={(e) => setTheme(e.target.value)} className="sm:w-60">
+            <option value="light">Ivoire (clair)</option>
+            <option value="dark">Nuit émeraude (sombre)</option>
             <option value="system">Automatique (système)</option>
-            <option value="light">Clair</option>
-            <option value="dark">Sombre</option>
           </Select>
         </Field>
       </CardBody>

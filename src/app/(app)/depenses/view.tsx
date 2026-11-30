@@ -60,7 +60,7 @@ export function ExpensesView() {
   return (
     <>
       <PageHeader
-        title="Dépenses"
+        eyebrow="Pilotage" title="Dépenses"
         description="Chaque euro avancé, par associé. Base de la répartition entre vous."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>

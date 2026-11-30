@@ -38,8 +38,8 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-black/30" />
-        <D.Content className="fixed top-[12vh] left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-surface shadow-md outline-none">
+        <D.Overlay className="fixed inset-0 z-50 bg-[#0a1411]/40 backdrop-blur-sm" />
+        <D.Content className="fixed top-[12vh] left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-surface shadow-lg outline-none">
           <D.Title className="sr-only">Recherche globale</D.Title>
           <D.Description className="sr-only">Rechercher un produit, une page ou une action</D.Description>
           <Command shouldFilter={false} label="Recherche globale" className="flex flex-col">
@@ -47,7 +47,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
               value={query}
               onValueChange={setQuery}
               placeholder="Rechercher un produit, une page, une action…"
-              className="h-12 border-b border-border bg-transparent px-4 text-[15px] text-text outline-none placeholder:text-faint"
+              className="h-14 border-b border-border bg-transparent px-5 text-[15px] text-text outline-none placeholder:text-faint"
             />
             <Command.List className="max-h-[60vh] overflow-y-auto p-2">
               <Command.Empty className="px-3 py-6 text-center text-sm text-muted">Aucun résultat.</Command.Empty>

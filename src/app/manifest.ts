@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Outil privé de gestion d'achat-revente",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf9f7",
-    theme_color: "#faf9f7",
+    background_color: "#f6f3ec",
+    theme_color: "#f6f3ec",
     lang: "fr",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

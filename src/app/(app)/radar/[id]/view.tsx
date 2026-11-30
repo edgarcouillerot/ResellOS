@@ -138,7 +138,7 @@ function Detail({ item }: { item: RadarItem }) {
               {item.category ? <span className="text-xs text-faint">{item.category}</span> : null}
               {item.analysis.score ? <Badge tone="neutral">Potentiel {item.analysis.score}/5</Badge> : null}
             </div>
-            <h1 className="text-xl font-semibold tracking-tight text-text">{item.name}</h1>
+            <h1 className="font-display text-[2.1rem] leading-[1.05] text-text md:text-5xl">{item.name}</h1>
             {item.reference_image_note ? <p className="text-xs text-muted">Image : {item.reference_image_note}</p> : null}
             <div className="flex flex-wrap gap-2 pt-1">
               {item.product_id ? (

@@ -9,6 +9,8 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Workers AI : quota gratuit de 10 000 neurons par jour sur l'offre Free (au-delà, les appels échouent)
+  "ai": { "binding": "AI" },
   // Requis par `wrangler preview`, lancé par Cloudflare sur les branches autres que main
   "previews": {}
 }

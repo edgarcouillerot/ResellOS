@@ -11,9 +11,8 @@ export async function login(page: Page, account: 1 | 2 = 1) {
 
 export async function createProduct(page: Page, title: string) {
   await page.goto("/catalogue/nouveau");
-  await page.getByLabel("Titre").fill(title);
-  await page.getByLabel("Catégorie").fill("Décoration");
-  await page.getByLabel("Canal visé").selectOption({ label: "Vinted Pro" });
-  await page.getByRole("button", { name: "Créer le produit" }).click();
+  await page.getByLabel("Lien ou nom du produit").fill(title);
+  await expect(page.getByLabel("Nom du produit", { exact: true })).toHaveValue(title);
+  await page.getByRole("button", { name: "Ajouter au catalogue" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 }
