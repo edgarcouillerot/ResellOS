@@ -21,7 +21,7 @@ export interface CostInputs {
   quantity: number;
   /** Frais de port de la commande fournisseur, total. */
   inboundShipping: Cents;
-  /** Droits de douane par article (3 € pour les petits colis hors UE depuis le 01/07/2026). */
+  /** Droits de douane par article. Hors UE : 3 € + 2 € de frais par catégorie et par colis, à répartir sur les articles. */
   customsDutyPerUnit: Cents;
   /** Autres frais d'approvisionnement de la commande, total (échantillon, frais bancaires…). */
   otherSourcingCosts: Cents;

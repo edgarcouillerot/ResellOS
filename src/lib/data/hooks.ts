@@ -8,7 +8,11 @@ import type {
   Member,
   ProductInput,
   ProductQuery,
+  RadarItemInput,
+  ResearchBatch,
   SettingsInput,
+  StudioAsset,
+  StudioAssetInput,
   SupplierInput,
   SupplierOfferInput,
   TableName,
@@ -26,9 +30,16 @@ export const keys = {
   offers: (productId?: string) => ["supplier_offers", productId ?? "all"] as const,
   expenses: ["expenses"] as const,
   audit: (limit: number) => ["audit_log", limit] as const,
+  runs: ["research_runs"] as const,
+  radar: ["radar_items", "list"] as const,
+  radarItem: (id: string) => ["radar_items", "one", id] as const,
+  assets: (radarItemId: string) => ["studio_assets", radarItemId] as const,
 };
 
 export const REALTIME_TABLES: TableName[] = [
+  "research_runs",
+  "radar_items",
+  "studio_assets",
   "profiles",
   "workspace_settings",
   "channels",
@@ -122,3 +133,44 @@ export const useSelectOffer = () =>
 
 export const useCreateExpense = () => useInvalidating(["expenses"], (v: ExpenseInput) => repo().createExpense(v));
 export const useDeleteExpense = () => useInvalidating(["expenses"], (id: string) => repo().deleteExpense(id));
+
+export function useResearchRuns() {
+  return useQuery({ queryKey: keys.runs, queryFn: () => repo().listResearchRuns() });
+}
+export function useRadarItems() {
+  return useQuery({ queryKey: keys.radar, queryFn: () => repo().listRadarItems() });
+}
+export function useRadarItem(id: string) {
+  return useQuery({ queryKey: keys.radarItem(id), queryFn: () => repo().getRadarItem(id) });
+}
+export function useStudioAssets(radarItemId: string) {
+  return useQuery({ queryKey: keys.assets(radarItemId), queryFn: () => repo().listStudioAssets(radarItemId) });
+}
+
+export const useImportResearch = () =>
+  useInvalidating(["research_runs", "radar_items", "suppliers"], (b: ResearchBatch) => repo().importResearchBatch(b));
+export const useUpdateRadarItem = () =>
+  useInvalidating(["radar_items"], (v: { id: string; patch: Partial<RadarItemInput> }) =>
+    repo().updateRadarItem(v.id, v.patch),
+  );
+export const usePromoteRadarItem = () =>
+  useInvalidating(["radar_items", "products", "supplier_offers"], (id: string) => repo().promoteRadarItem(id));
+
+export const useUploadStudioAsset = () =>
+  useInvalidating(["studio_assets"], (v: { input: Omit<StudioAssetInput, "storage_path">; blob: Blob }) =>
+    repo().uploadStudioAsset(v.input, v.blob),
+  );
+export const useUpdateStudioAsset = () =>
+  useInvalidating(["studio_assets"], (v: { id: string; patch: Partial<Pick<StudioAsset, "kept" | "note">> }) =>
+    repo().updateStudioAsset(v.id, v.patch),
+  );
+export const useDeleteStudioAsset = () => useInvalidating(["studio_assets"], (id: string) => repo().deleteStudioAsset(id));
+
+/** URL signée (1 h) d'un fichier du studio, partagée entre associés via le stockage privé. */
+export function useStudioAssetUrl(asset: StudioAsset) {
+  return useQuery({
+    queryKey: ["studio_assets", "url", asset.storage_path],
+    queryFn: () => repo().studioAssetUrl(asset),
+    staleTime: 50 * 60 * 1000,
+  });
+}

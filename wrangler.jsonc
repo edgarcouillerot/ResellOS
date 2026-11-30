@@ -8,5 +8,7 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Requis par `wrangler preview`, lancé par Cloudflare sur les branches autres que main
+  "previews": {}
 }

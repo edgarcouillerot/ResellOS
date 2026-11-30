@@ -141,7 +141,144 @@ export interface AuditEntry {
   after: Record<string, unknown> | null;
 }
 
+export type InfoStatus = "confirme" | "non_verifie";
+export type PriceStatus = "consulte" | "estime";
+
+export interface SourceCheck {
+  url: string;
+  label: string;
+  result: "lu" | "bloque" | "partiel";
+  note?: string;
+}
+
+export interface ResearchRun {
+  id: string;
+  ref: string;
+  title: string;
+  trigger: "agent" | "manuel" | "planifie";
+  status: "en_cours" | "termine" | "partiel" | "echec";
+  started_at: string;
+  finished_at: string | null;
+  scope: string | null;
+  summary: string | null;
+  sources_checked: SourceCheck[];
+  limitations: string[];
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface Characteristic {
+  label: string;
+  value: string;
+  status: InfoStatus;
+}
+
+export interface CompetitorPrice {
+  label: string;
+  url: string | null;
+  price_cents: number;
+  condition: "neuf" | "occasion";
+  observed_at: string;
+  /** Produit réellement équivalent : seul ce cas alimente le calcul des prix de marché. */
+  comparable: boolean;
+  note?: string;
+}
+
+export interface RadarSource {
+  label: string;
+  url: string;
+  kind: "fournisseur" | "concurrence" | "reglementation" | "plateforme" | "autre";
+  observed_at: string;
+  status: "lu" | "partiel";
+}
+
+export interface RadarAnalysis {
+  potential?: string;
+  demand?: string;
+  positioning?: string;
+  seasonality?: string;
+  /** 1 à 5 */
+  score?: number;
+}
+
+export interface RadarPricing {
+  recommended_tier?: "competitif" | "standard" | "superieur";
+  rationale?: string;
+  manual_price_cents?: number | null;
+}
+
+export interface ListingDraft {
+  title?: string;
+  description?: string;
+  features?: string[];
+  keywords?: string[];
+  dimensions?: string | null;
+  included?: string[];
+}
+
+export type RadarVerdict = "recommande" | "a_tester" | "deconseille";
+export type RadarDecision = "a_etudier" | "retenu" | "ecarte";
+
+export interface RadarItem {
+  id: string;
+  ref: string;
+  run_id: string | null;
+  name: string;
+  category: string | null;
+  verdict: RadarVerdict;
+  decision: RadarDecision;
+  supplier_id: string | null;
+  supplier_name: string | null;
+  supplier_url: string | null;
+  reference_image_url: string | null;
+  reference_image_note: string | null;
+  unit_price_min_cents: number | null;
+  unit_price_max_cents: number | null;
+  price_status: PriceStatus;
+  price_observed_at: string | null;
+  moq: number | null;
+  test_quantity: number;
+  inbound_shipping_cents: number;
+  shipping_status: "consulte" | "estime" | "inconnu";
+  customs_duty_cents: number;
+  description: string | null;
+  characteristics: Characteristic[];
+  availability: string | null;
+  competition: CompetitorPrice[];
+  analysis: RadarAnalysis;
+  risks: string[];
+  sources: RadarSource[];
+  pricing: RadarPricing;
+  listing: ListingDraft;
+  product_id: string | null;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type StudioFormat = "1:1" | "4:5" | "9:16";
+
+export interface StudioAsset {
+  id: string;
+  radar_item_id: string | null;
+  product_id: string | null;
+  kind: "reference" | "composition";
+  slot: string | null;
+  format: StudioFormat | null;
+  storage_path: string;
+  width: number | null;
+  height: number | null;
+  note: string | null;
+  kept: boolean;
+  created_by: string | null;
+  created_at: string;
+}
+
 export type TableName =
+  | "research_runs"
+  | "radar_items"
+  | "studio_assets"
   | "profiles"
   | "workspace_settings"
   | "channels"
@@ -157,6 +294,17 @@ export type SupplierInput = Writable<Supplier>;
 export type SupplierOfferInput = Writable<SupplierOffer>;
 export type ExpenseInput = Writable<Expense>;
 export type ChannelInput = Writable<Channel>;
+export type ResearchRunInput = Omit<ResearchRun, "id" | "created_at" | "created_by">;
+export type RadarItemInput = Omit<RadarItem, "id" | "created_at" | "updated_at" | "created_by">;
+export type StudioAssetInput = Omit<StudioAsset, "id" | "created_at" | "created_by">;
+
+/** Lot de recherche à importer (produit par l'agent, versionné dans le dépôt). */
+export interface ResearchBatch {
+  run: ResearchRunInput;
+  items: (Omit<RadarItemInput, "run_id" | "supplier_id" | "product_id" | "decision"> & { supplier_ref?: string })[];
+  suppliers?: (SupplierInput & { ref: string })[];
+}
+
 export type SettingsInput = Omit<WorkspaceSettings, "updated_at">;
 
 export interface ProductQuery {
@@ -205,6 +353,23 @@ export interface Repository {
   deleteExpense(id: string): Promise<void>;
 
   listAudit(limit: number): Promise<AuditEntry[]>;
+
+  listResearchRuns(): Promise<ResearchRun[]>;
+  /** Importe un lot de recherche ; sans effet si sa référence existe déjà. Renvoie le nombre de fiches créées. */
+  importResearchBatch(batch: ResearchBatch): Promise<number>;
+
+  listRadarItems(): Promise<RadarItem[]>;
+  getRadarItem(id: string): Promise<RadarItem | null>;
+  updateRadarItem(id: string, patch: Partial<RadarItemInput>): Promise<RadarItem>;
+  /** Crée la fiche catalogue et l'offre fournisseur à partir d'une fiche du radar. */
+  promoteRadarItem(id: string): Promise<Product>;
+
+  listStudioAssets(radarItemId: string): Promise<StudioAsset[]>;
+  uploadStudioAsset(input: Omit<StudioAssetInput, "storage_path">, blob: Blob): Promise<StudioAsset>;
+  updateStudioAsset(id: string, patch: Partial<Pick<StudioAsset, "kept" | "note">>): Promise<StudioAsset>;
+  deleteStudioAsset(id: string): Promise<void>;
+  /** URL lisible (signée) d'un fichier du studio. */
+  studioAssetUrl(asset: StudioAsset): Promise<string>;
 
   /** Notifie toute modification d'une table, y compris par l'autre associé. */
   subscribe(table: TableName, onChange: () => void): () => void;
