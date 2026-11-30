@@ -1,0 +1,14 @@
+diff --git a/dist/cli/commands/utils/helpers.js b/dist/cli/commands/utils/helpers.js
+index 9cc1d083d52b89434e7575a198d8831ceb3924f3..35927e6e083f773ab4ee594f01ee0bd748afc913 100644
+--- a/dist/cli/commands/utils/helpers.js
++++ b/dist/cli/commands/utils/helpers.js
+@@ -38,6 +38,9 @@ export async function getEnvFromPlatformProxy(options, buildOpts) {
+         // Next.js uses a different mechanism to load `.env*` files from wrangler.
+         // We prevent wrangler for loading the files and handle that in `getEnvFromPlatformProxy`.
+         envFiles: [],
++        // ResellOS : seules les variables texte sont lues ici. Sans ceci, la liaison Workers AI
++        // (toujours distante) ouvre une session d'aperçu qui échoue dans Workers Builds.
++        remoteBindings: false,
+     });
+     Object.entries(proxy.env).forEach(([key, value]) => {
+         if (typeof value === "string") {
