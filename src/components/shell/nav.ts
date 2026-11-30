@@ -4,6 +4,7 @@ import {
   Factory,
   LayoutDashboard,
   Package,
+  Radar,
   Receipt,
   Settings,
   type LucideIcon,
@@ -18,6 +19,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Tableau de bord", icon: LayoutDashboard, keywords: "accueil dashboard" },
+  { href: "/radar", label: "Product Radar", icon: Radar, keywords: "recherche produits opportunités agent studio photo annonce" },
   { href: "/catalogue", label: "Catalogue", icon: Package, keywords: "produits fiches" },
   { href: "/fournisseurs", label: "Fournisseurs", icon: Factory, keywords: "sourcing grossistes" },
   { href: "/rentabilite", label: "Rentabilité", icon: Calculator, keywords: "prix marge simulateur smart pricing" },

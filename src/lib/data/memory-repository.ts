@@ -10,12 +10,19 @@ import type {
   Member,
   Product,
   ProductQuery,
+  RadarItem,
+  RadarItemInput,
   Repository,
+  ResearchBatch,
+  ResearchRun,
+  StudioAsset,
+  StudioAssetInput,
   Supplier,
   SupplierOffer,
   TableName,
   WorkspaceSettings,
 } from "./types";
+import { radarToProduct } from "./radar";
 
 export const MEMORY_ACCOUNTS = [
   { email: "associe1@resellos.test", password: "motdepasse-test", id: "00000000-0000-4000-8000-000000000001", name: "Associé test 1", role: "admin" as const },
@@ -32,6 +39,9 @@ interface State {
   products: Product[];
   offers: SupplierOffer[];
   expenses: Expense[];
+  runs: ResearchRun[];
+  radar: RadarItem[];
+  assets: StudioAsset[];
   audit: AuditEntry[];
 }
 
@@ -82,6 +92,9 @@ function initialState(): State {
     products: [],
     offers: [],
     expenses: [],
+    runs: [],
+    radar: [],
+    assets: [],
     audit: [],
   };
 }
@@ -97,6 +110,9 @@ const TABLE_OF: Record<keyof Omit<State, "audit" | "settings">, TableName> = {
   products: "products",
   offers: "supplier_offers",
   expenses: "expenses",
+  runs: "research_runs",
+  radar: "radar_items",
+  assets: "studio_assets",
 };
 
 export class MemoryRepository implements Repository {
@@ -116,7 +132,7 @@ export class MemoryRepository implements Repository {
     if (typeof window === "undefined") return initialState();
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as State) : initialState();
+      return raw ? { ...initialState(), ...(JSON.parse(raw) as Partial<State>) } : initialState();
     } catch {
       return initialState();
     }
@@ -405,6 +421,102 @@ export class MemoryRepository implements Repository {
   async listAudit(limit: number) {
     this.me();
     return structuredClone(this.state.audit.slice(0, limit));
+  }
+
+  async listResearchRuns() {
+    this.me();
+    return structuredClone(this.state.runs).sort((a, b) => b.started_at.localeCompare(a.started_at));
+  }
+
+  async importResearchBatch(batch: ResearchBatch) {
+    const me = this.me();
+    if (this.state.runs.some((r) => r.ref === batch.run.ref)) return 0;
+    const supplierIds = new Map<string, string>();
+    for (const { ref, ...sup } of batch.suppliers ?? []) {
+      const found = this.state.suppliers.find((x) => x.name.toLowerCase() === sup.name.toLowerCase());
+      supplierIds.set(ref, found?.id ?? (await this.createSupplier(sup)).id);
+    }
+    const run = this.insert("runs", { ...batch.run, id: uuid(), created_by: me.id, created_at: now() });
+    for (const { supplier_ref, ...it } of batch.items) {
+      const t = now();
+      this.insert("radar", {
+        ...it,
+        run_id: run.id,
+        supplier_id: supplier_ref ? (supplierIds.get(supplier_ref) ?? null) : null,
+        product_id: null,
+        decision: "a_etudier",
+        id: uuid(),
+        created_by: me.id,
+        created_at: t,
+        updated_at: t,
+      });
+    }
+    return batch.items.length;
+  }
+
+  async listRadarItems() {
+    this.me();
+    return structuredClone(this.state.radar).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  async getRadarItem(id: string) {
+    this.me();
+    const r = this.state.radar.find((x) => x.id === id);
+    return r ? structuredClone(r) : null;
+  }
+  async updateRadarItem(id: string, patch: Partial<RadarItemInput>) {
+    this.me();
+    return this.update("radar", id, patch, true);
+  }
+  async promoteRadarItem(id: string) {
+    const item = await this.getRadarItem(id);
+    if (!item) throw new Error("Fiche introuvable");
+    if (item.product_id) {
+      const p = await this.getProduct(item.product_id);
+      if (p) return p;
+    }
+    const draft = radarToProduct(item);
+    const product = await this.createProduct(draft.product);
+    if (draft.offer) {
+      const offer = await this.createOffer({ ...draft.offer, product_id: product.id });
+      await this.selectOffer(product.id, offer.id);
+    }
+    await this.updateRadarItem(id, { product_id: product.id, decision: "retenu" });
+    return product;
+  }
+
+  /** Les images restent en mémoire (non persistées) : ce dépôt ne sert qu'aux tests. */
+  private blobs = new Map<string, string>();
+
+  async listStudioAssets(radarItemId: string) {
+    this.me();
+    return structuredClone(this.state.assets.filter((a) => a.radar_item_id === radarItemId && this.blobs.has(a.storage_path)))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  async uploadStudioAsset(input: Omit<StudioAssetInput, "storage_path">, blob: Blob) {
+    const me = this.me();
+    const path = `${input.radar_item_id ?? input.product_id}/${input.kind}-${input.slot ?? "ref"}-${uuid()}`;
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result as string);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+    this.blobs.set(path, dataUrl);
+    return this.insert("assets", { ...input, storage_path: path, id: uuid(), created_by: me.id, created_at: now() });
+  }
+  async updateStudioAsset(id: string, patch: Partial<Pick<StudioAsset, "kept" | "note">>) {
+    this.me();
+    return this.update("assets", id, patch);
+  }
+  async deleteStudioAsset(id: string) {
+    const row = this.state.assets.find((a) => a.id === id);
+    this.remove("assets", id);
+    if (row) this.blobs.delete(row.storage_path);
+  }
+  async studioAssetUrl(asset: StudioAsset) {
+    const url = this.blobs.get(asset.storage_path);
+    if (!url) throw new Error("Image introuvable");
+    return url;
   }
 
   subscribe(table: TableName, onChange: () => void) {

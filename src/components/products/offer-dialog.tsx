@@ -139,7 +139,7 @@ export function OfferDialog({
           <Field label="Port (total)" htmlFor="inbound_shipping" error={errors.inbound_shipping?.message}>
             <MoneyInput id="inbound_shipping" {...register("inbound_shipping")} />
           </Field>
-          <Field label="Douane par article" htmlFor="customs_duty" hint="3 € hors UE depuis le 01/07/2026" error={errors.customs_duty?.message}>
+          <Field label="Douane par article" htmlFor="customs_duty" hint="Hors UE : 3 € de droit + 2 € de frais par catégorie d'article et par colis (douane.gouv.fr). Pour un colis de 10 articles identiques, divisez par 10." error={errors.customs_duty?.message}>
             <MoneyInput id="customs_duty" {...register("customs_duty")} />
           </Field>
           <Field label="Autres frais (total)" htmlFor="other_costs" error={errors.other_costs?.message} className="col-span-2">

@@ -5,12 +5,19 @@ import type {
   Expense,
   Member,
   Product,
+  RadarItem,
+  RadarItemInput,
   Repository,
+  ResearchBatch,
+  ResearchRun,
+  StudioAsset,
+  StudioAssetInput,
   Supplier,
   SupplierOffer,
   TableName,
   WorkspaceSettings,
 } from "./types";
+import { radarToProduct } from "./radar";
 
 /** Traduit les erreurs Postgres/Supabase en messages compréhensibles. */
 export function toFriendlyError(error: PostgrestError | { message: string; code?: string }): Error {
@@ -173,6 +180,97 @@ export class SupabaseRepository implements Repository {
     return unwrap(
       await this.db.from("audit_log").select("*").order("at", { ascending: false }).limit(limit),
     ) as AuditEntry[];
+  }
+
+  async listResearchRuns() {
+    return unwrap(
+      await this.db.from("research_runs").select("*").order("started_at", { ascending: false }),
+    ) as ResearchRun[];
+  }
+
+  async importResearchBatch(batch: ResearchBatch) {
+    const existing = await this.db.from("research_runs").select("id").eq("ref", batch.run.ref).maybeSingle();
+    check(existing);
+    if (existing.data) return 0;
+
+    // Fournisseurs : réutilise un fournisseur existant de même nom
+    const supplierIds = new Map<string, string>();
+    for (const { ref, ...sup } of batch.suppliers ?? []) {
+      const found = await this.db.from("suppliers").select("id").ilike("name", sup.name).maybeSingle();
+      check(found);
+      const id = found.data?.id ?? (unwrap(await this.db.from("suppliers").insert(sup).select("id").single()) as { id: string }).id;
+      supplierIds.set(ref, id);
+    }
+
+    const run = unwrap(await this.db.from("research_runs").insert(batch.run).select("id").single()) as { id: string };
+    const rows = batch.items.map(({ supplier_ref, ...rest }) => ({
+      ...rest,
+      run_id: run.id,
+      supplier_id: supplier_ref ? (supplierIds.get(supplier_ref) ?? null) : null,
+    }));
+    if (rows.length) check(await this.db.from("radar_items").insert(rows));
+    return rows.length;
+  }
+
+  async listRadarItems() {
+    return unwrap(await this.db.from("radar_items").select("*").order("created_at", { ascending: false })) as RadarItem[];
+  }
+  async getRadarItem(id: string) {
+    const res = await this.db.from("radar_items").select("*").eq("id", id).maybeSingle();
+    check(res);
+    return (res.data as RadarItem | null) ?? null;
+  }
+  async updateRadarItem(id: string, patch: Partial<RadarItemInput>) {
+    return unwrap(await this.db.from("radar_items").update(patch).eq("id", id).select().single()) as RadarItem;
+  }
+  async promoteRadarItem(id: string) {
+    const item = await this.getRadarItem(id);
+    if (!item) throw new Error("Fiche introuvable");
+    if (item.product_id) {
+      const p = await this.getProduct(item.product_id);
+      if (p) return p;
+    }
+    const draft = radarToProduct(item);
+    const product = await this.createProduct(draft.product);
+    if (draft.offer) {
+      const offer = await this.createOffer({ ...draft.offer, product_id: product.id });
+      await this.selectOffer(product.id, offer.id);
+    }
+    await this.updateRadarItem(id, { product_id: product.id, decision: "retenu" });
+    return product;
+  }
+
+  async listStudioAssets(radarItemId: string) {
+    return unwrap(
+      await this.db.from("studio_assets").select("*").eq("radar_item_id", radarItemId).order("created_at", { ascending: false }),
+    ) as StudioAsset[];
+  }
+  async uploadStudioAsset(input: Omit<StudioAssetInput, "storage_path">, blob: Blob) {
+    const ext = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
+    const owner = input.radar_item_id ?? input.product_id ?? "divers";
+    const path = `${owner}/${input.kind}-${input.slot ?? "ref"}-${Date.now()}.${ext}`;
+    const up = await this.db.storage.from("studio").upload(path, blob, { contentType: blob.type, upsert: false });
+    if (up.error) throw toFriendlyError(up.error);
+    return unwrap(
+      await this.db.from("studio_assets").insert({ ...input, storage_path: path }).select().single(),
+    ) as StudioAsset;
+  }
+  async updateStudioAsset(id: string, patch: Partial<Pick<StudioAsset, "kept" | "note">>) {
+    return unwrap(await this.db.from("studio_assets").update(patch).eq("id", id).select().single()) as StudioAsset;
+  }
+  async deleteStudioAsset(id: string) {
+    const row = unwrap(await this.db.from("studio_assets").select("storage_path").eq("id", id).single()) as {
+      storage_path: string;
+    };
+    const res = await this.db.from("studio_assets").delete().eq("id", id).select("id");
+    check(res);
+    if (!res.data?.length) throw new Error("Suppression refusée : seul l'auteur ou un administrateur peut supprimer.");
+    await this.db.storage.from("studio").remove([row.storage_path]);
+  }
+  async studioAssetUrl(asset: StudioAsset) {
+    const res = await this.db.storage.from("studio").createSignedUrl(asset.storage_path, 3600);
+    if (res.error) throw toFriendlyError(res.error);
+    return res.data.signedUrl;
   }
 
   subscribe(table: TableName, onChange: () => void) {

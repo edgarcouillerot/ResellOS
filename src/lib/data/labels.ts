@@ -55,6 +55,9 @@ export const TABLE_LABELS_ARTICLE: Record<string, string> = {
   products: "le produit",
   supplier_offers: "l'offre fournisseur",
   expenses: "la dépense",
+  research_runs: "la recherche",
+  radar_items: "la fiche radar",
+  studio_assets: "l'image du studio",
 };
 
 export const TABLE_LABELS: Record<string, string> = {
@@ -65,4 +68,7 @@ export const TABLE_LABELS: Record<string, string> = {
   products: "Produit",
   supplier_offers: "Offre fournisseur",
   expenses: "Dépense",
+  research_runs: "Recherche",
+  radar_items: "Fiche radar",
+  studio_assets: "Image du studio",
 };
