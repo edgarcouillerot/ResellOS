@@ -28,6 +28,18 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Supabase (Postgres +
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 6. `pnpm install` puis `pnpm dev`.
 
+## Mise en ligne (Cloudflare Workers, gratuit)
+
+Le dépôt contient `wrangler.jsonc` et `open-next.config.ts`. Dans Cloudflare : Workers & Pages → Create → Import a repository → ResellOS, puis :
+
+- Build command : `pnpm exec opennextjs-cloudflare build`
+- Deploy command : `pnpm exec opennextjs-cloudflare deploy`
+- Variables de build : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Depuis un terminal : `pnpm deploy` (après `pnpm exec wrangler login`).
+
+Cache Components de Next.js est désactivé : le runtime Workers bloque les requêtes avec cette option.
+
 ## Tests
 
 | Commande | Contenu |
