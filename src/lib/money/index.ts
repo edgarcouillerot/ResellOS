@@ -45,5 +45,5 @@ export function centsToInput(amount: Cents): string {
 
 /** Pourcentage lisible à partir de points de base : 1230 → « 12,3 % ». */
 export function formatBp(rateBp: number): string {
-  return `${(rateBp / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
+  return `${(rateBp / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })}\u00a0%`;
 }

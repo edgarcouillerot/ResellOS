@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ResellOS
 
-## Getting Started
+Espace de travail privé pour deux associés en achat-revente (micro-entreprise + Vinted Pro).
+Application web installable (PWA) sur Mac et iPhone, en français, thèmes clair et sombre.
 
-First, run the development server:
+## État : phase 1 (fondations)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Comptes (2 associés maximum), rôles, journal d'activité, synchronisation en temps réel.
+- Catalogue produits, fournisseurs, offres fournisseurs (saisie manuelle uniquement).
+- Moteur de rentabilité : CA → marge brute → bénéfice net, en centimes entiers.
+- Simulateur de prix, suggestions de prix, dépenses et répartition entre associés.
+- Tableau de bord, palette de commandes (⌘K), paramètres.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aucune donnée n'est récupérée automatiquement sur une plateforme. Aucune intégration n'est simulée.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pile
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind v4, Supabase (Postgres + RLS, Auth, Realtime), TanStack Query, zod.
 
-## Learn More
+## Mise en route
 
-To learn more about Next.js, take a look at the following resources:
+1. Créer un projet Supabase (offre gratuite).
+2. Appliquer la migration `supabase/migrations/20261130000000_fondations.sql` (SQL Editor ou `supabase db push`).
+3. Dans Authentication → Providers → Email : désactiver les inscriptions publiques.
+4. Créer les deux comptes dans Authentication → Users. Le premier créé devient administrateur.
+5. Copier `.env.example` vers `.env.local` et renseigner :
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+6. `pnpm install` puis `pnpm dev`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Commande | Contenu |
+| --- | --- |
+| `pnpm test` | Tests unitaires (argent, moteur de prix, schémas) |
+| `pnpm test:db` | Politiques RLS et déclencheurs sur un Postgres 16 local |
+| `pnpm test:e2e` | Parcours Playwright (ordinateur + iPhone émulé), données en mémoire |
+| `pnpm lint` / `pnpm typecheck` | Qualité du code |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le mode `NEXT_PUBLIC_DATA_BACKEND=memoire` sert uniquement aux tests : il affiche un bandeau « Mode test » et n'utilise aucune donnée réelle.

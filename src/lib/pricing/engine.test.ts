@@ -197,7 +197,13 @@ describe("suggestPrices", () => {
 
 describe("scenarioGrid", () => {
   it("croise prix et taux de retour", () => {
-    const { returnRateBp: _ignored, ...rest } = vintedLike;
+    const rest = {
+      platformFeeBp: vintedLike.platformFeeBp,
+      platformFeeFixed: vintedLike.platformFeeFixed,
+      packaging: vintedLike.packaging,
+      outboundShipping: vintedLike.outboundShipping,
+      returnCost: vintedLike.returnCost,
+    };
     const g = scenarioGrid(770, rest, franchise, [1500, 2000], [0, 1000]);
     expect(g).toHaveLength(4);
     expect(g[0].profit.netProfit).toBeGreaterThan(g[1].profit.netProfit);
