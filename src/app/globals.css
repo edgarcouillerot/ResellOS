@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Identité ResellOS : neutres chauds (cohérents avec le studio photo beige),
+ * une seule couleur d'accent, des états sémantiques sobres.
+ */
+:root {
+  --bg: #faf9f7;
+  --bg-subtle: #f3f1ed;
+  --surface: #ffffff;
+  --surface-hover: #f6f4f0;
+  --border: #e7e3dc;
+  --border-strong: #d6d0c5;
+  --text: #1b1a18;
+  --text-muted: #6b665d;
+  --text-faint: #9a948a;
+  --accent: #2b5c4f;
+  --accent-hover: #234c41;
+  --accent-soft: #e5efeb;
+  --accent-text: #ffffff;
+  --positive: #2f7a4f;
+  --positive-soft: #e6f2ea;
+  --negative: #b3402f;
+  --negative-soft: #f8e7e3;
+  --warning: #9a6a12;
+  --warning-soft: #f7efdd;
+  --ring: rgb(43 92 79 / 0.35);
+  --shadow-sm: 0 1px 2px rgb(27 26 24 / 0.05);
+  --shadow-md: 0 1px 2px rgb(27 26 24 / 0.04), 0 8px 24px -6px rgb(27 26 24 / 0.10);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #121211;
+  --bg-subtle: #191917;
+  --surface: #1c1c1a;
+  --surface-hover: #242422;
+  --border: #2d2c29;
+  --border-strong: #3b3a36;
+  --text: #ecebe8;
+  --text-muted: #a3a097;
+  --text-faint: #6f6c65;
+  --accent: #6fb39f;
+  --accent-hover: #82c2af;
+  --accent-soft: #1d2f2a;
+  --accent-text: #0f1a17;
+  --positive: #6cc08a;
+  --positive-soft: #1b2b20;
+  --negative: #ee8a77;
+  --negative-soft: #33201c;
+  --warning: #e0b45c;
+  --warning-soft: #2f2716;
+  --ring: rgb(111 179 159 / 0.4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-drawer: var(--ease-drawer);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Évite le zoom automatique d'iOS sur les champs (police ≥ 16 px sur mobile) */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
