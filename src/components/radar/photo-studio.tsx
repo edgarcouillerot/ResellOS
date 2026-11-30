@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Download, ImagePlus, RefreshCw, Save, Star, Trash2, Wand2 } from "lucide-react";
+import { AlertTriangle, Download, ImagePlus, RefreshCw, Save, Sparkles, Star, Trash2, Wand2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import {
   useUpdateStudioAsset,
   useUploadStudioAsset,
 } from "@/lib/data/hooks";
+import { generateDecor } from "@/lib/ai/client";
+import { DECOR_LABELS, type DecorStyle } from "@/lib/ai/decor";
 import { getRepository } from "@/lib/data/repository";
 import type { RadarItem, StudioAsset, StudioFormat } from "@/lib/data/types";
 import { compose, cutImage, loadBitmap, type CutImage } from "@/lib/studio/compose";
@@ -50,9 +52,13 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [cutPreview, setCutPreview] = useState<{ url: string; uniformity: number } | null>(null);
   const cache = useRef(new Map<string, CutImage>());
+  const [decorId, setDecorId] = useState<string>("permanent");
+  const [decorStyle, setDecorStyle] = useState<DecorStyle>("lin");
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const refs = (assets.data ?? []).filter((a) => a.kind === "reference");
+  const all = assets.data ?? [];
+  const refs = all.filter((a) => a.kind === "reference" && a.slot !== "decor");
+  const decors = all.filter((a) => a.kind === "reference" && a.slot === "decor");
   const comps = (assets.data ?? []).filter((a) => a.kind === "composition");
   const roles = new Set(refs.map((r) => r.slot ?? "principale"));
   const features = item.characteristics.filter((c) => c.status === "confirme").map((c) => `${c.label} : ${c.value}`);
@@ -105,6 +111,33 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
     return byRole;
   }
 
+  async function newDecor() {
+    setBusy("decor");
+    try {
+      const blob = await generateDecor(decorStyle, newSeed());
+      const asset = await upload.mutateAsync({
+        input: {
+          radar_item_id: item.id,
+          product_id: item.product_id,
+          kind: "reference",
+          slot: "decor",
+          format: "1:1",
+          width: 1024,
+          height: 1024,
+          note: `Décor IA : ${DECOR_LABELS[decorStyle]}`,
+          kept: false,
+        },
+        blob,
+      });
+      setDecorId(asset.id);
+      toast.success("Décor généré : il sera utilisé pour les prochains visuels");
+    } catch (e) {
+      toast.error(errorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function previewCut() {
     setBusy("cut");
     try {
@@ -123,6 +156,8 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
     setBusy(only ?? "all");
     try {
       const byRole = await cutAll();
+      const decor = decors.find((d) => d.id === decorId);
+      const background = decor ? await loadBitmap(await getRepository().studioAssetUrl(decor)) : null;
       const targets = SLOTS.filter((s) => (only ? s.key === only : true)).filter(
         (s) => missingRoles(s, new Set(Object.keys(byRole))).length === 0,
       );
@@ -131,7 +166,7 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
       for (const s of targets) {
         const seed = newSeed();
         const f = format === "auto" ? s.format : format;
-        const blob = await compose({ slot: s.key, format: f, refs: byRole, features, seed });
+        const blob = await compose({ slot: s.key, format: f, refs: byRole, features, seed, background });
         fresh.push({ slot: s.key, format: f, blob, url: URL.createObjectURL(blob), seed });
       }
       setPreviews((prev) => {
@@ -194,7 +229,7 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
     <Card>
       <CardHeader
         title="Photo Studio"
-        description="Décor permanent beige, lumière naturelle. Le produit vient de vos photos réelles, il n'est jamais redessiné."
+        description="Décor permanent ou généré par IA. Le produit vient toujours de vos photos réelles : l'IA ne crée que le décor vide et ne voit jamais l'article."
       />
       <CardBody className="flex flex-col gap-5">
         <section className="flex flex-col gap-3">
@@ -241,6 +276,15 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
               Aucune photo de référence. Commencez par une « Vue principale ».
             </p>
           )}
+          {decors.length ? (
+            <ul className="flex flex-wrap gap-2" aria-label="Décors générés">
+              {decors.map((d) => (
+                <li key={d.id}>
+                  <AssetThumb asset={d} label={d.note ?? "Décor IA"} size="sm" />
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </section>
 
         <section className="flex flex-col gap-3 border-t border-border pt-4">
@@ -264,6 +308,29 @@ export function PhotoStudio({ item }: { item: RadarItem }) {
                 <option value="9:16">9:16 vertical</option>
               </Select>
             </Field>
+            <Field label="Décor" htmlFor="decor" className="w-56">
+              <Select id="decor" value={decorId} onChange={(e) => setDecorId(e.target.value)}>
+                <option value="permanent">Décor permanent (dessiné)</option>
+                {decors.map((d, i) => (
+                  <option key={d.id} value={d.id}>
+                    {d.note ?? "Décor IA"} n°{decors.length - i}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Style du décor IA" htmlFor="decor-style" className="w-44">
+              <Select id="decor-style" value={decorStyle} onChange={(e) => setDecorStyle(e.target.value as DecorStyle)}>
+                {(Object.keys(DECOR_LABELS) as DecorStyle[]).map((k) => (
+                  <option key={k} value={k}>
+                    {DECOR_LABELS[k]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Button variant="secondary" onClick={newDecor} disabled={busy !== null}>
+              <Sparkles />
+              {busy === "decor" ? "Génération…" : "Nouveau décor IA"}
+            </Button>
             <Button variant="secondary" onClick={previewCut} disabled={!refs.length || busy !== null}>
               {busy === "cut" ? "Détourage…" : "Vérifier le détourage"}
             </Button>

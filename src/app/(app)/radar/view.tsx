@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { DecisionBadge, VerdictBadge } from "@/components/radar/badges";
+import { CaptureImport } from "@/components/radar/capture-import";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,12 +61,15 @@ export function RadarView() {
         title="Product Radar"
         description="Les produits recherchés et analysés par l'agent, avec leurs sources."
         actions={
-          <Button asChild>
-            <Link href="/radar/historique">
-              <History />
-              Historique des recherches
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <CaptureImport />
+            <Button asChild>
+              <Link href="/radar/historique">
+                <History />
+                Historique
+              </Link>
+            </Button>
+          </div>
         }
       />
 
