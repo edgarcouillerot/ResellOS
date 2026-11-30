@@ -36,7 +36,7 @@ Le dépôt contient `wrangler.jsonc` et `open-next.config.ts`. Dans Cloudflare :
 - Deploy command : `pnpm exec opennextjs-cloudflare deploy`
 - Variables de build : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-Depuis un terminal : `pnpm deploy` (après `pnpm exec wrangler login`).
+Depuis un terminal : `pnpm run deploy` (après `pnpm exec wrangler login`).
 
 Cache Components de Next.js est désactivé : le runtime Workers bloque les requêtes avec cette option.
 
