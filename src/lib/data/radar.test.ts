@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BATCH_2026_11_30 } from "@/data/research/2026-11-30-agent";
+import { BATCH_2026_12_01 } from "@/data/research/2026-12-01-planifie";
 import { chosenPrice, competitorNewPrices, radarPricing, radarToProduct, radarUnitCost } from "./radar";
 import type { Channel, RadarItem, WorkspaceSettings } from "./types";
 
@@ -88,5 +89,32 @@ describe("calculs du radar", () => {
       const r = radarPricing(asItem(i), settings, vinted)!;
       console.log(asItem(i).name, r.cost.landedCost, r.suggestions.map((s) => `${s.tier}:${s.price}/${s.profit.netProfit}`).join(" "));
     }
+  });
+});
+
+describe("lots de recherche planifiés", () => {
+  it("chaque lot : sources https, refs uniques, aucune promesse non vérifiée dans les annonces", async () => {
+    const { RESEARCH_BATCHES } = await import("@/data/research");
+    const runRefs = RESEARCH_BATCHES.map((b) => b.run.ref);
+    expect(new Set(runRefs).size).toBe(runRefs.length);
+    const itemRefs = RESEARCH_BATCHES.flatMap((b) => b.items.map((i) => i.ref));
+    expect(new Set(itemRefs).size).toBe(itemRefs.length);
+    for (const b of RESEARCH_BATCHES) {
+      for (const it of b.items) {
+        expect(it.sources.length).toBeGreaterThan(0);
+        for (const s of it.sources) expect(s.url).toMatch(/^https:\/\//);
+        const text = `${it.listing.title ?? ""} ${it.listing.description ?? ""}`.toLowerCase();
+        expect(text).not.toMatch(/rfid|ce |certifi|garantie/);
+      }
+    }
+  });
+  it("lot du 01/12/2026 : prix de l'étui à lunettes", () => {
+    const { supplier_ref: _s, ...it } = BATCH_2026_12_01.items[0];
+    void _s;
+    const item: RadarItem = { ...it, id: "e", run_id: null, supplier_id: null, product_id: null, decision: "a_etudier", created_by: null, created_at: "", updated_at: "" };
+    const r = radarPricing(item, settings, vinted)!;
+    // 35 + 1500/10 + 870/10 = 35 + 150 + 87
+    expect(r.cost.landedCost).toBe(272);
+    console.log(item.name, r.cost.landedCost, r.suggestions.map((s) => `${s.tier}:${s.price}/${s.profit.netProfit}`).join(" "));
   });
 });
