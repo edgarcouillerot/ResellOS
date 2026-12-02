@@ -1,0 +1,383 @@
+import type { ResearchBatch } from "@/lib/data/types";
+
+/**
+ * Recherche produits planifiée du 02/12/2026 (tâche quotidienne, 6 h 30 heure de Paris).
+ * Chaque chiffre vient d'une page publique lue ce jour-là ; tout ce qui n'a pas pu être lu
+ * mot à mot est marqué « estimé » ou « non vérifié ».
+ */
+const AT = "2026-12-02T05:45:00.000Z";
+
+const IMPORT_RISK =
+  "Frais d'import estimés : TVA à l'importation 20 % (non récupérable en franchise de TVA) + droit forfaitaire 3 € et frais de traitement 2 € par catégorie d'article et par colis (douane.gouv.fr). Le régime exact d'un achat professionnel sur Alibaba reste à confirmer au moment de la commande.";
+
+const TEXTILE_RISK =
+  "Textile et accessoire de mode : vérifiez si l'article relève de la filière REP des textiles (Refashion) avant de vendre en volume.";
+
+export const BATCH_2026_12_02: ResearchBatch = {
+  run: {
+    ref: "2026-12-02-planifie",
+    title: "Recherche planifiée : sacs, foulards et accessoires d'hiver",
+    trigger: "planifie",
+    status: "partiel",
+    started_at: "2026-12-02T05:32:00.000Z",
+    finished_at: "2026-12-02T06:10:00.000Z",
+    scope:
+      "Articles neufs, petits, légers et peu fragiles, revendables entre 8 et 25 € sur Vinted, achetables en test pour moins de 30 € au total (port et import compris). Pistes étudiées : sac banane en nylon, foulard carré en satin, cordon de téléphone en bandoulière, bonnet en maille côtelée.",
+    summary:
+      "4 produits étudiés. Meilleur candidat : le sac banane en nylon pour femme (1,21 à 1,67 € pièce, minimum 2 pièces, prix lu mot à mot) ; un test de 3 pièces revient à environ 29 € tout compris, soit ≈ 9,70 € de revient par sac à cause du port estimé. 2 pistes à confirmer : le foulard carré en satin 70 × 70 cm (prix fournisseur lu seulement dans un résumé automatique, et un test de 10 pièces dépasse 30 € avec le port estimé) et le cordon de téléphone en bandoulière (vendu 16,95 à 24,95 € chez LDLC et Boulanger, mais aucune page fournisseur lisible). 1 produit déconseillé : le bonnet en maille côtelée, que Kiabi vend 6,50 € neuf. Les frais de port depuis la Chine ne sont affichés nulle part : ils sont estimés.",
+    sources_checked: [
+      { url: "https://french.alibaba.com/g/hip-bags.html", label: "Alibaba : sacs banane", result: "partiel", note: "Première moitié de la page lue mot à mot (dont l'offre retenue), seconde moitié via un résumé automatique." },
+      { url: "https://french.alibaba.com/product-detail/Wholesale-Customized-Good-Quality-Nylon-Fanny-1600991486627.html", label: "Alibaba : fiche sac banane nylon", result: "bloque", note: "Page vide (contenu chargé en JavaScript)." },
+      { url: "https://french.alibaba.com/wholesale/Vente-en-gros-petit-foulard.html", label: "Alibaba : petits foulards", result: "partiel", note: "Première moitié lue mot à mot ; l'offre de foulard 70 × 70 cm figure dans la seconde moitié, lue via un résumé automatique." },
+      { url: "https://french.alibaba.com/g/satin-silk-scarf.html", label: "Alibaba : foulards en satin", result: "bloque", note: "Erreur serveur, rien lu." },
+      { url: "https://french.alibaba.com/product-detail/Wholesale-70x70cm-Silk-Scarf-for-Women_1601256374538.html", label: "Alibaba : fiche foulard 70 × 70 cm", result: "bloque", note: "Page vide (contenu chargé en JavaScript)." },
+      { url: "https://french.alibaba.com/g/custom-beanie.html", label: "Alibaba : bonnets personnalisés", result: "partiel", note: "Première moitié lue mot à mot (dont l'offre citée), seconde moitié résumée." },
+      { url: "https://french.alibaba.com/products/knit-beanie-hats.html", label: "Alibaba : bonnets en maille", result: "lu" },
+      { url: "https://french.alibaba.com/g/phone-strap-lanyard.html", label: "Alibaba : cordons de téléphone", result: "bloque", note: "Page vide (contenu chargé en JavaScript)." },
+      { url: "https://www.alibaba.com/showroom/lanyard-phone-straps.html", label: "Alibaba (anglais) : cordons de téléphone", result: "bloque", note: "Erreur côté site." },
+      { url: "https://www.ldlc.com/fiche/PB00698159.html", label: "LDLC : cordon universel Casyx", result: "lu" },
+      { url: "https://www.ldlc.com/fiche/PB00715354.html", label: "LDLC : cordon universel épais Casyx", result: "lu" },
+      { url: "https://www.boulanger.com/ref/9000777287", label: "Boulanger : cordon bandoulière Bigben", result: "lu" },
+      { url: "https://www.laredoute.fr/ppdp/prod-602262529.aspx", label: "La Redoute : foulard carré satin Cache Cache", result: "lu" },
+      { url: "https://www.c-and-a.com/be/fr/shop/foulard-en-satin-a-motif-2260143/1", label: "C&A : foulard en satin à motif", result: "lu" },
+      { url: "https://www.kiabi.com/bonnet-fantaisie-en-maille-cotelee-femme-du-34-au-48-beige_P791826C791827", label: "Kiabi : bonnet fantaisie en maille côtelée", result: "partiel", note: "Nom et prix lus mot à mot ; composition lue via un résumé automatique." },
+      { url: "https://www.kiabi.com/bonnet-en-maille-cotelee-femme-du-34-au-48-violet_P752600C752603", label: "Kiabi : bonnet en maille côtelée", result: "bloque", note: "Redirigé vers la page d'accueil." },
+      { url: "https://www.kiabi.com/sac-banane-femme_414224", label: "Kiabi : sacs banane femme", result: "partiel", note: "Liste lue via un résumé automatique uniquement : prix non repris dans les fiches." },
+      { url: "https://www.kiabi.com/sac-banane-tokyo-nylon-miniprix-nylon-beige_P1707831C1707832", label: "Kiabi : sac banane nylon Miniprix", result: "partiel", note: "Matière lue, prix affiché à 0,00 € (non exploitable)." },
+      { url: "https://www.c-and-a.com/be/fr/shop/tendance-sacs-banane", label: "C&A : sacs banane", result: "partiel", note: "Un seul article listé, et c'est un sac à bandoulière." },
+      { url: "https://www.amazon.fr/", label: "Amazon, AliExpress, Temu, SHEIN, Cdiscount", result: "bloque", note: "Non consultés : interdits par robots.txt ou inaccessibles (règle du projet)." },
+    ],
+    limitations: [
+      "Aucune page Vinted n'a été consultée : aucun prix Vinted n'est utilisé.",
+      "Toutes les fiches produit Alibaba testées ce jour renvoient une page vide (contenu chargé en JavaScript) : photos, dimensions, poids et frais de port fournisseur n'ont pas pu être lus.",
+      "Le prix du foulard 70 × 70 cm vient d'un résumé automatique de la page, pas d'une lecture mot à mot : il est marqué « estimé ».",
+      "Aucun concurrent strictement identique n'a été trouvé : tous sont marqués non comparables, et les prix conseillés reposent sur vos objectifs de marge.",
+      "Frais de port Chine → France non affichés : estimés à 15 € par petit colis. Confiance faible : c'est ce poste qui fait dépasser 30 € aux tests de 10 pièces. Vérifiez au panier.",
+      "Cordon de téléphone : aucun fournisseur lisible, donc aucun coût de revient.",
+    ],
+  },
+  suppliers: [
+    {
+      ref: "alibaba",
+      name: "Alibaba.com (place de marché B2B)",
+      website: "https://french.alibaba.com",
+      country: "Chine",
+      delivery_days_min: null,
+      delivery_days_max: null,
+      min_order_qty: null,
+      ships_to_customer: false,
+      return_policy: null,
+      integration: "aucune",
+      reliability: null,
+      notes:
+        "Place de marché de fabricants et grossistes. Minimum de commande variable selon le vendeur. Délais et frais de port affichés au panier seulement.",
+    },
+  ],
+  items: [
+    {
+      ref: "2026-12-02-sac-banane-nylon",
+      name: "Sac banane en nylon pour femme, grande contenance",
+      category: "Sacs",
+      verdict: "a_tester",
+      supplier_ref: "alibaba",
+      supplier_name: "Shenzhen Promotion Gifts Trading Co., Ltd. (Alibaba)",
+      supplier_url: "https://french.alibaba.com/product-detail/Women-s-New-Large-Capacity-Outdoor_1601237970569.html",
+      reference_image_url: null,
+      reference_image_note: "Photo fournisseur non lisible automatiquement : ouvrez le lien fournisseur et ajoutez-la dans le Photo Studio.",
+      unit_price_min_cents: 121,
+      unit_price_max_cents: 167,
+      price_status: "consulte",
+      price_observed_at: AT,
+      moq: 2,
+      test_quantity: 3,
+      inbound_shipping_cents: 1500,
+      shipping_status: "estime",
+      // 500 c de forfait douane + TVA 20 % sur (3 × 1,67 € + 15 € de port estimé)
+      customs_duty_cents: 900,
+      description:
+        "Sac banane pour femme en nylon, grande contenance, présenté par le vendeur pour le plein air et les loisirs, en plusieurs couleurs. Vendeur noté 10 (échelle non affichée) sur Alibaba.",
+      characteristics: [
+        { label: "Matière", value: "Nylon (titre de l'annonce)", status: "confirme" },
+        { label: "Coloris", value: "Multicolore selon le titre ; coloris exacts non affichés", status: "non_verifie" },
+        { label: "Imperméable", value: "Annoncé dans le titre, non testé : ne pas l'annoncer", status: "non_verifie" },
+        { label: "Dimensions", value: "Non affichées", status: "non_verifie" },
+        { label: "Nombre de poches", value: "Non affiché", status: "non_verifie" },
+      ],
+      availability: "Ventes et stock non affichés sur la liste Alibaba au 02/12/2026.",
+      competition: [
+        {
+          label: "C&A : sac à bandoulière synthétique",
+          url: "https://www.c-and-a.com/be/fr/shop/sac-a-bandouliere-synthetique-2055931/1",
+          price_cents: 1799,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Seul article de la page « sacs banane » de C&A, mais c'est un sac à bandoulière : repère de prix seulement.",
+        },
+      ],
+      analysis: {
+        potential:
+          "Coût d'achat très bas (1,67 € au plus), mais un petit test de 3 pièces porte le revient à ≈ 9,70 € par sac à cause du port estimé. Rentable seulement si le port réel est plus bas ou si le 2e lot est plus gros.",
+        demand: "Les enseignes vendent des sacs banane entre 15 et 22 € (liste Kiabi lue en résumé). Demande Vinted non mesurée.",
+        positioning: "Sac banane neutre et léger, sous les prix des marques vendues en enseigne.",
+        seasonality: "Toute l'année, pic au printemps et en été (voyages, festivals).",
+        score: 3,
+      },
+      risks: [
+        "Qualité inconnue à ce prix : commandez 3 pièces au plus pour juger coutures et fermeture.",
+        "Le port estimé (15 €) pèse plus que la marchandise : demandez le port exact au vendeur avant de payer.",
+        IMPORT_RISK,
+        TEXTILE_RISK,
+        "Vinted Pro exige vos propres photos de l'article réel.",
+      ],
+      sources: [
+        { label: "Alibaba : liste « sacs banane »", url: "https://french.alibaba.com/g/hip-bags.html", kind: "fournisseur", observed_at: AT, status: "partiel" },
+        { label: "C&A : sac à bandoulière synthétique 17,99 €", url: "https://www.c-and-a.com/be/fr/shop/tendance-sacs-banane", kind: "concurrence", observed_at: AT, status: "partiel" },
+        { label: "Kiabi : sacs banane femme", url: "https://www.kiabi.com/sac-banane-femme_414224", kind: "concurrence", observed_at: AT, status: "partiel" },
+        { label: "Douane : petits colis", url: "https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne", kind: "reglementation", observed_at: AT, status: "lu" },
+      ],
+      pricing: {
+        recommended_tier: "standard",
+        rationale:
+          "Aucun concurrent identique relevé : le prix vient de vos objectifs de marge. Le palier standard reste sous les sacs banane vendus 15 à 22 € en enseigne. Si le port réel est plus bas que l'estimation, le revient baisse et vous pouvez passer au palier compétitif.",
+        manual_price_cents: null,
+      },
+      listing: {
+        title: "Sac banane nylon femme, neuf",
+        description:
+          "Sac banane en nylon, léger, à porter à la taille ou en bandoulière.\n\nArticle neuf, vendu par un professionnel.\n\nDimensions : [à mesurer à réception]\nCouleur : [à préciser à réception]\nNombre de poches : [à vérifier à réception]\n\nEnvoi rapide et soigné.",
+        features: ["Nylon", "Grande contenance"],
+        keywords: ["sac banane", "banane femme", "sac ceinture", "sac nylon", "sac bandoulière"],
+        dimensions: null,
+        included: [],
+      },
+      notes: null,
+    },
+    {
+      ref: "2026-12-02-foulard-carre-satin",
+      name: "Foulard carré en satin 70 × 70 cm",
+      category: "Accessoires de mode",
+      verdict: "a_tester",
+      supplier_ref: "alibaba",
+      supplier_name: "Yiwu Pamo Nisi Trading Co., Ltd. (Alibaba)",
+      supplier_url: "https://french.alibaba.com/product-detail/Wholesale-70x70cm-Silk-Scarf-for-Women_1601256374538.html",
+      reference_image_url: null,
+      reference_image_note: "Photo fournisseur non lisible automatiquement : ouvrez le lien fournisseur et ajoutez-la dans le Photo Studio.",
+      unit_price_min_cents: 74,
+      unit_price_max_cents: 122,
+      price_status: "estime",
+      price_observed_at: AT,
+      moq: 10,
+      test_quantity: 10,
+      inbound_shipping_cents: 1500,
+      shipping_status: "estime",
+      // 500 c de forfait douane + TVA 20 % sur (10 × 1,22 € + 15 € de port estimé)
+      customs_duty_cents: 1044,
+      description:
+        "Foulard carré 70 × 70 cm présenté comme « soie et satin » dans le titre, à porter dans les cheveux ou au cou. Offre lue uniquement dans le résumé automatique de la page : 0,74 € après une remise de 39 % (1,22 € avant remise), minimum 10 pièces, 2 560 ventes.",
+      characteristics: [
+        { label: "Format", value: "Carré 70 × 70 cm (titre, lu en résumé)", status: "non_verifie" },
+        { label: "Matière", value: "« Soie et satin » selon le titre : composition réelle inconnue, probablement synthétique", status: "non_verifie" },
+        { label: "Motifs et coloris", value: "Non affichés", status: "non_verifie" },
+      ],
+      availability: "2 560 ventes selon le résumé de la page au 02/12/2026 ; stock non affiché.",
+      competition: [
+        {
+          label: "La Redoute (vendeur Cache Cache) : foulard carré satin noir, 100 % polyester recyclé",
+          url: "https://www.laredoute.fr/ppdp/prod-602262529.aspx",
+          price_cents: 1299,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Même type (carré, effet satin), dimensions non affichées. Affiché « bientôt disponible ».",
+        },
+        {
+          label: "C&A : foulard en satin à motif",
+          url: "https://www.c-and-a.com/be/fr/shop/foulard-en-satin-a-motif-2260143/1",
+          price_cents: 999,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Forme et dimensions non affichées ; épuisé en ligne.",
+        },
+      ],
+      analysis: {
+        potential:
+          "Revient estimé ≈ 3,76 € par foulard pour 10 pièces, face à des foulards satin vendus 9,99 à 12,99 € en enseigne. Marge correcte si le prix fournisseur se confirme.",
+        demand: "Fort volume chez le fournisseur (2 560 ventes selon le résumé). Les deux modèles d'enseigne lus sont épuisés ou en attente de stock. Demande Vinted non mesurée.",
+        positioning: "Accessoire cheveux ou cou à petit prix, sous Cache Cache et C&A.",
+        seasonality: "Toute l'année ; pic attendu en décembre (petit cadeau) et au printemps.",
+        score: 3,
+      },
+      risks: [
+        "Prix lu dans un résumé automatique, pas mot à mot, et fiche produit illisible : confirmez prix, minimum et taille sur la page avant de commander.",
+        "Budget : 10 pièces × 1,22 € + 15 € de port estimé + ≈ 10,44 € d'import = ≈ 37,64 €, au-dessus des 30 € visés. À commander seulement si le port réel au panier est d'environ 7 € ou moins.",
+        "Ne jamais écrire « soie » dans l'annonce sans étiquette de composition : risque de publicité trompeuse.",
+        IMPORT_RISK,
+        TEXTILE_RISK,
+      ],
+      sources: [
+        { label: "Alibaba : liste « petit foulard »", url: "https://french.alibaba.com/wholesale/Vente-en-gros-petit-foulard.html", kind: "fournisseur", observed_at: AT, status: "partiel" },
+        { label: "La Redoute : foulard carré satin Cache Cache 12,99 €", url: "https://www.laredoute.fr/ppdp/prod-602262529.aspx", kind: "concurrence", observed_at: AT, status: "lu" },
+        { label: "C&A : foulard en satin 9,99 €", url: "https://www.c-and-a.com/be/fr/shop/foulard-en-satin-a-motif-2260143/1", kind: "concurrence", observed_at: AT, status: "lu" },
+        { label: "Douane : petits colis", url: "https://www.douane.gouv.fr/petits-colis-ce-qui-change-pour-vos-achats-en-ligne", kind: "reglementation", observed_at: AT, status: "lu" },
+      ],
+      pricing: {
+        recommended_tier: "superieur",
+        rationale:
+          "Les paliers compétitif et standard tombent sous 8 €, le plancher visé sur Vinted. Le palier « marge supérieure » reste dans la fourchette des enseignes (9,99 € chez C&A, 12,99 € chez Cache Cache). Prix fournisseur encore estimé : recalculez après confirmation.",
+        manual_price_cents: null,
+      },
+      listing: {
+        title: "Foulard carré effet satin, neuf",
+        description:
+          "Foulard carré effet satin, à nouer dans les cheveux, au cou ou sur un sac.\n\nArticle neuf, vendu par un professionnel.\n\nDimensions : [à mesurer à réception]\nComposition : [à lire sur l'étiquette à réception]\nMotif et couleur : [à préciser à réception]\n\nEnvoi rapide et soigné.",
+        features: ["Format carré", "Effet satin"],
+        keywords: ["foulard satin", "foulard carré", "bandana", "foulard cheveux", "accessoire cheveux"],
+        dimensions: null,
+        included: [],
+      },
+      notes: null,
+    },
+    {
+      ref: "2026-12-02-cordon-telephone-bandouliere",
+      name: "Cordon de téléphone en bandoulière, universel, réglable",
+      category: "Accessoires",
+      verdict: "a_tester",
+      supplier_name: null,
+      supplier_url: null,
+      reference_image_url: null,
+      reference_image_note: "Aucune photo fournisseur : à ajouter quand un fournisseur sera trouvé.",
+      unit_price_min_cents: null,
+      unit_price_max_cents: null,
+      price_status: "estime",
+      price_observed_at: null,
+      moq: null,
+      test_quantity: 10,
+      inbound_shipping_cents: 0,
+      shipping_status: "inconnu",
+      customs_duty_cents: 0,
+      description:
+        "Cordon réglable porté en bandoulière, relié au téléphone par une languette glissée sous la coque. Piste de marché : vendu 16,95 à 24,95 € par des enseignes françaises d'électronique. Article non électrique.",
+      characteristics: [],
+      availability: null,
+      competition: [
+        {
+          label: "LDLC : Casyx cordon universel rose poudré (polyester, longueur ajustable)",
+          url: "https://www.ldlc.com/fiche/PB00698159.html",
+          price_cents: 1695,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Produit de marque, en stock. Aucun produit fournisseur à comparer pour l'instant.",
+        },
+        {
+          label: "LDLC : Casyx cordon universel épais bleu (corde 8 mm)",
+          url: "https://www.ldlc.com/fiche/PB00715354.html",
+          price_cents: 2495,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Affiché en rupture.",
+        },
+        {
+          label: "Boulanger : cordon téléphone Bigben bandoulière, doré, 50 g",
+          url: "https://www.boulanger.com/ref/9000777287",
+          price_cents: 1699,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Modèle en plastique (chaîne), vendu par Bigben Connected.",
+        },
+      ],
+      analysis: {
+        potential: "Prix enseigne de 17 à 25 € pour un objet de quelques grammes : écart potentiellement large si un fournisseur sort le cordon sous 1 €.",
+        demand: "Rayon présent chez LDLC, Boulanger et Auchan ; un modèle LDLC est en rupture. Demande Vinted non mesurée.",
+        positioning: "Cordon sans marque, nettement sous Casyx et Bigben.",
+        seasonality: "Toute l'année.",
+        score: 2,
+      },
+      risks: [
+        "Aucun fournisseur lisible : toutes les pages Alibaba de cordons étaient vides. Ne commandez rien avant d'avoir un prix vérifié.",
+        "N'indiquez aucune compatibilité de marque de téléphone dans l'annonce sans l'avoir testée.",
+        "Vérifiez que le modèle choisi ne copie pas un design de marque (Casyx, Bigben…).",
+      ],
+      sources: [
+        { label: "LDLC : cordon Casyx 16,95 €", url: "https://www.ldlc.com/fiche/PB00698159.html", kind: "concurrence", observed_at: AT, status: "lu" },
+        { label: "LDLC : cordon épais Casyx 24,95 €", url: "https://www.ldlc.com/fiche/PB00715354.html", kind: "concurrence", observed_at: AT, status: "lu" },
+        { label: "Boulanger : cordon Bigben 16,99 €", url: "https://www.boulanger.com/ref/9000777287", kind: "concurrence", observed_at: AT, status: "lu" },
+      ],
+      pricing: {
+        recommended_tier: "standard",
+        rationale: "Pas de prix d'achat vérifié : aucun calcul possible. Fiche gardée comme piste de marché ; un prochain lot cherchera un fournisseur lisible.",
+        manual_price_cents: null,
+      },
+      listing: {},
+      notes: null,
+    },
+    {
+      ref: "2026-12-02-bonnet-maille-cotelee",
+      name: "Bonnet en maille côtelée avec écusson",
+      category: "Accessoires de mode",
+      verdict: "deconseille",
+      supplier_ref: "alibaba",
+      supplier_name: "Ningde Intercontinental Trading Co., Ltd (Alibaba)",
+      supplier_url: "https://french.alibaba.com/product-detail/OEM-Wholesale-Custom-Knitted-Winter-Beanie_1601548093672.html",
+      reference_image_url: null,
+      reference_image_note: null,
+      unit_price_min_cents: 55,
+      unit_price_max_cents: 90,
+      price_status: "consulte",
+      price_observed_at: AT,
+      moq: 10,
+      test_quantity: 10,
+      inbound_shipping_cents: 1500,
+      shipping_status: "estime",
+      // 500 c de forfait douane + TVA 20 % sur (10 × 0,90 € + 15 € de port estimé)
+      customs_duty_cents: 980,
+      description:
+        "Bonnet d'hiver tricoté avec écusson présenté comme « cuir » dans le titre (4 693 ventes sur Alibaba). Déconseillé : Kiabi vend un bonnet en maille côtelée neuf à 6,50 €, sous le prix plancher de 8 € visé sur Vinted.",
+      characteristics: [
+        { label: "Fabrication", value: "Tricoté", status: "confirme" },
+        { label: "Écusson", value: "« Cuir » selon le titre, probablement synthétique", status: "non_verifie" },
+        { label: "Composition", value: "Non affichée", status: "non_verifie" },
+      ],
+      availability: "4 693 ventes affichées sur Alibaba au 02/12/2026 ; stock non affiché.",
+      competition: [
+        {
+          label: "Kiabi : bonnet fantaisie en maille côtelée, beige, avec pompon",
+          url: "https://www.kiabi.com/bonnet-fantaisie-en-maille-cotelee-femme-du-34-au-48-beige_P791826C791827",
+          price_cents: 650,
+          condition: "neuf",
+          observed_at: AT,
+          comparable: false,
+          note: "Même type (maille côtelée) mais avec pompon et fils métallisés.",
+        },
+      ],
+      analysis: {
+        potential: "Faible : un bonnet basique neuf coûte 6,50 € chez Kiabi, donc un acheteur Vinted paiera rarement plus de 8 € pour un modèle sans marque.",
+        demand: "Saison favorable (décembre), mais concurrence directe des enseignes à petit prix.",
+        positioning: "Impossible de se placer au-dessus de 8 € sans marque ni matière noble.",
+        seasonality: "Novembre à février.",
+        score: 1,
+      },
+      risks: [
+        "Prix plafond fixé par les enseignes (6,50 € chez Kiabi) : sous la fourchette 8 à 25 € visée.",
+        "Test de 10 pièces ≈ 33,80 € tout compris au prix haut, au-dessus des 30 € visés.",
+        "Ne jamais annoncer « cuir » sans preuve : l'écusson est probablement en simili.",
+        IMPORT_RISK,
+      ],
+      sources: [
+        { label: "Alibaba : liste « bonnet personnalisé »", url: "https://french.alibaba.com/g/custom-beanie.html", kind: "fournisseur", observed_at: AT, status: "partiel" },
+        { label: "Kiabi : bonnet maille côtelée 6,50 €", url: "https://www.kiabi.com/bonnet-fantaisie-en-maille-cotelee-femme-du-34-au-48-beige_P791826C791827", kind: "concurrence", observed_at: AT, status: "partiel" },
+      ],
+      pricing: {
+        recommended_tier: "competitif",
+        rationale: "Produit déconseillé : prix indicatif seulement, la concurrence des enseignes rend la vente au-dessus de 8 € peu probable.",
+        manual_price_cents: null,
+      },
+      listing: {},
+      notes: null,
+    },
+  ],
+};
